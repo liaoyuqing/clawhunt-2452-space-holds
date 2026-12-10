@@ -7,7 +7,9 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from sqlalchemy import text
 
-S = os.environ.get("DB_SCHEMA", "spacehold_2452")
+from tests.seed import target_schema
+
+S = target_schema()  # read when the case imports it; fixtures export DB_SCHEMA first
 
 
 def _create(client, headers, fx, ws=None, **over):
@@ -48,7 +50,7 @@ def test_a_committed_openapi_file_matches_the_app(engine, fx):
 
 
 def test_migration_round_trips_on_a_scratch_schema(database_url, engine):
-    """upgrade head -> (again) -> downgrade base on throwaway schema spacehold_2452_mig."""
+    """upgrade head -> (again) -> downgrade base on a throwaway schema next to DB_SCHEMA."""
     from alembic import command
     from alembic.config import Config
 

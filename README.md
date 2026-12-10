@@ -67,7 +67,7 @@ OpenAPI is served at `/openapi.json` and `/docs`; a generated copy lives in
 
 ```bash
 export DATABASE_URL='postgresql+psycopg://user:pass@host:5432/db'
-export DB_SCHEMA=spacehold_2452
+export DB_SCHEMA=spacehold_2452      # any name: migrate + test follow it
 pytest -q            # 48 cases, real PostgreSQL 16
 ```
 

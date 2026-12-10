@@ -7,9 +7,16 @@ Environment used for the recorded run:
 
 ```bash
 export DATABASE_URL='postgresql+psycopg://<user>:<password>@<host>:5433/dazi_test16'
-export DB_SCHEMA=spacehold_2452
+export DB_SCHEMA=spacehold_2452      # another name reruns everything
 pytest -q
 ```
+
+Recorded runs: `48 passed in 266.25s` in this checkout (`evidence/pytest.log`), the same
+suite in a fresh anonymous clone (`evidence/pytest-clean-clone.log`, 141.36s), and with
+`DB_SCHEMA=s2452chk2` on a schema that did not exist before the run
+(`evidence/pytest-nondefault-schema.log`, 138.25s). `DB_SCHEMA` reaches the migration,
+the fixtures, the seed rows and the assertions alike, so nothing writes into a schema
+other than the one the run created.
 
 ## AC1 — one of two concurrent requests for the same workstation succeeds
 

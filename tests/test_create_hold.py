@@ -5,9 +5,9 @@ from datetime import date, timedelta
 import pytest
 from sqlalchemy import text
 
-from tests.seed import S as SCHEMA
+from tests.seed import target_schema
 
-S = f'"{SCHEMA}"'
+s = target_schema()  # DB_SCHEMA, read once the fixtures have exported it
 URL = "/api/sales/space-holds"
 
 
@@ -39,7 +39,7 @@ def test_quote_start_date_defaults_to_today_without_a_quote(engine, fx):
     import os
     from sqlalchemy.orm import Session
 
-    configure(Settings(database_url=os.environ["DATABASE_URL"], schema=SCHEMA))
+    configure(Settings(database_url=os.environ["DATABASE_URL"], schema=target_schema()))
     from app.db import engine as app_engine
     from datetime import datetime, timezone
 
@@ -58,11 +58,11 @@ def test_create_returns_201_and_persists_the_slots(client, headers, fx, engine):
     assert sorted(body["workstation_ids"]) == sorted(str(w) for w in fx.workstations[:2])
     assert body["can_extend"] is True
     with engine.begin() as c:
-        parts = c.execute(text(f"select unit_part_id from {S}.space_hold_parts where hold_id = :h"),
+        parts = c.execute(text(f"select unit_part_id from \"{s}\".space_hold_parts where hold_id = :h"),
                           {"h": body["id"]}).scalars().all()
         cols = c.execute(text("select column_name from information_schema.columns"
                               " where table_schema = :s and table_name = 'space_holds'"),
-                         {"s": SCHEMA}).scalars().all()
+                         {"s": target_schema()}).scalars().all()
     assert len(parts) == 2
     for required in ("id", "org_id", "site_id", "created_at", "created_by", "updated_at", "deleted_at"):
         assert required in cols
@@ -139,7 +139,7 @@ def test_conflict_lists_the_offending_workstations(client, headers, fx):
 def test_live_lease_on_the_quote_start_date_blocks_the_hold(client, headers, fx, engine):
     today = date.today()
     with engine.begin() as c:
-        c.execute(text(f"insert into {S}.space_leases(id, org_id, site_id, created_by, lead_id, unit_id,"
+        c.execute(text(f"insert into \"{s}\".space_leases(id, org_id, site_id, created_by, lead_id, unit_id,"
                        f" unit_part_id, start_date, end_date, status)"
                        f" values (:i, :o, :si, :cb, :l, :u, :p, :sd, :ed, 'active')"),
                   {"i": uuid.uuid4(), "o": "3f0c1a52-0000-4000-8000-000000002452",
@@ -158,7 +158,7 @@ def test_live_lease_on_the_quote_start_date_blocks_the_hold(client, headers, fx,
 def test_terminated_lease_does_not_block(client, headers, fx, engine):
     today = date.today()
     with engine.begin() as c:
-        c.execute(text(f"insert into {S}.space_leases(id, org_id, site_id, created_by, lead_id, unit_id,"
+        c.execute(text(f"insert into \"{s}\".space_leases(id, org_id, site_id, created_by, lead_id, unit_id,"
                        f" unit_part_id, start_date, end_date, status)"
                        f" values (:i, :o, :si, :cb, :l, :u, :p, :sd, :ed, 'terminated')"),
                   {"i": uuid.uuid4(), "o": "3f0c1a52-0000-4000-8000-000000002452",

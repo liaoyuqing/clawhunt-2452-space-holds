@@ -5,9 +5,9 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from sqlalchemy import text
 
-from tests.seed import S as SCHEMA
+from tests.seed import target_schema
 
-S = f'"{SCHEMA}"'
+s = target_schema()  # DB_SCHEMA, read once the fixtures have exported it
 URL = "/api/sales/space-holds"
 EVENT_URL = "/api/sales/space-holds/events/quote-approved"
 

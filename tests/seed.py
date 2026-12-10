@@ -1,15 +1,20 @@
 """Deterministic rows for the integration cases."""
+import os
 import uuid
 
 from sqlalchemy import text
 
 ORG = uuid.UUID("3f0c1a52-0000-4000-8000-000000002452")
 SITE = uuid.UUID("3f0c1a52-0000-4000-8000-00000000a001")
-S = "spacehold_2452"
 
 
-def seed(engine, f, schema=S) -> None:
-    s = f'"{schema}"'
+def target_schema() -> str:
+    """Schema named by DB_SCHEMA, read at call time (the fixtures set it late)."""
+    return os.environ.get("DB_SCHEMA") or "spacehold_2452"
+
+
+def seed(engine, f, schema: str | None = None) -> None:
+    s = f'"{schema or target_schema()}"'
     with engine.begin() as c:
         for unit_id, kind, no in ((f.unit, "workstation", "U-01"), (f.office, "office", "O-01")):
             c.execute(text(f"insert into {s}.space_units(id, org_id, site_id, created_by)"

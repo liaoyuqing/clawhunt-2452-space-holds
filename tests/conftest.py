@@ -6,7 +6,12 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 from sqlalchemy import text
 
-TEST_SCHEMA = os.environ.get("DB_SCHEMA", "spacehold_2452")
+DEFAULT_SCHEMA = "spacehold_2452"
+
+
+def test_schema() -> str:
+    """DB_SCHEMA at call time, so an export in the shell wins over the default."""
+    return os.environ.get("DB_SCHEMA") or DEFAULT_SCHEMA
 TABLES = ("space_hold_parts", "space_holds", "space_leases", "notifications", "inbox_events",
           "idempotency_keys", "quotes", "quote_stub", "lead_stub", "workstation_stub", "space_unit_stub",
           "space_units")
@@ -22,7 +27,7 @@ def database_url() -> str:
     if not url:
         pytest.skip("DATABASE_URL is not set; these tests need PostgreSQL 16")
     assert "sqlite" not in url.lower(), "the suite must run on PostgreSQL, not SQLite"
-    os.environ["DB_SCHEMA"] = TEST_SCHEMA
+    os.environ.setdefault("DB_SCHEMA", DEFAULT_SCHEMA)
     return url
 
 
@@ -54,7 +59,7 @@ def clean_db(engine):
 
     app_db.dispose()
     with engine.begin() as conn:
-        conn.execute(text("truncate " + ", ".join(f'"{TEST_SCHEMA}".{t}' for t in TABLES)))
+        conn.execute(text("truncate " + ", ".join(f'"{test_schema()}".{t}' for t in TABLES)))
     yield
 
 
@@ -62,7 +67,7 @@ def clean_db(engine):
 def settings(database_url):
     from app.config import Settings
 
-    return Settings(database_url=database_url, schema=TEST_SCHEMA)
+    return Settings(database_url=database_url, schema=test_schema())
 
 
 @pytest.fixture()
@@ -99,7 +104,7 @@ def fx(engine, clean_db):
     f = Fixture()
     from tests.seed import seed
 
-    seed(engine, f, TEST_SCHEMA)
+    seed(engine, f, test_schema())
     return f
 
 

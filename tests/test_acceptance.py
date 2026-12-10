@@ -14,9 +14,9 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from sqlalchemy import text
 
-from tests.seed import S as SCHEMA
+from tests.seed import target_schema
 
-S = f'"{SCHEMA}"'
+s = target_schema()  # DB_SCHEMA, read once the fixtures have exported it
 URL = "/api/sales/space-holds"
 
 
@@ -51,10 +51,10 @@ def test_ac1_concurrent_creates_on_one_workstation_leave_exactly_one_winner(clie
     loser = [r for r in results if r.status_code == 409][0].json()
     assert loser["error"]["code"] == "SPACE_HOLD_CONFLICT"
     with engine.begin() as c:
-        live = c.execute(text(f"select count(*) from {S}.space_holds h join {S}.space_hold_parts p"
+        live = c.execute(text(f"select count(*) from \"{s}\".space_holds h join \"{s}\".space_hold_parts p"
                               f" on p.hold_id = h.id where p.unit_part_id = :w and h.status = 'active'"),
                          {"w": target}).scalar_one()
-        parts = c.execute(text(f"select count(*) from {S}.space_hold_parts where unit_part_id = :w"),
+        parts = c.execute(text(f"select count(*) from \"{s}\".space_hold_parts where unit_part_id = :w"),
                           {"w": target}).scalar_one()
     assert live == 1, "the partial unique index must leave exactly one live hold"
     assert parts == 1
@@ -67,7 +67,7 @@ def test_ac1_index_is_the_last_line_of_defence(engine, fx):
 
     hold = str(uuid.uuid4())
     with engine.begin() as c:
-        c.execute(text(f"insert into {S}.space_holds(id, org_id, site_id, created_by, lead_id, advisor_id,"
+        c.execute(text(f"insert into \"{s}\".space_holds(id, org_id, site_id, created_by, lead_id, advisor_id,"
                        f" unit_id, unit_part_id, kind, start_at, expires_at, hold_days, extension_days,"
                        f" status, source) values (:i, :o, :si, :cb, :l, :a, :u, :p, 'workstation', now(),"
                        f" now() + interval '2 day', 2, 0, 'active', 'manual')"),
@@ -76,7 +76,7 @@ def test_ac1_index_is_the_last_line_of_defence(engine, fx):
                    "a": fx.advisor, "u": fx.unit, "p": fx.workstations[6]})
     with pytest.raises(IntegrityError) as err:
         with engine.begin() as c:
-            c.execute(text(f"insert into {S}.space_holds(id, org_id, site_id, created_by, lead_id,"
+            c.execute(text(f"insert into \"{s}\".space_holds(id, org_id, site_id, created_by, lead_id,"
                            f" advisor_id, unit_id, unit_part_id, kind, start_at, expires_at, hold_days,"
                            f" extension_days, status, source) values (:i, :o, :si, :cb, :l, :a, :u, :p,"
                            f" 'workstation', now(), now() + interval '2 day', 2, 0, 'active', 'manual')"),
@@ -148,7 +148,7 @@ def test_ac4_expiry_job_expires_with_a_frozen_clock(client, headers, fx, engine,
     assert after["items"][0]["status"] == "expired"
     with engine.begin() as c:
         # the hold also leaves a 'created' notice; the expiry run must leave its own 'expired' one
-        notes = c.execute(text(f"select template, to_user_id from {S}.notifications"
+        notes = c.execute(text(f"select template, to_user_id from \"{s}\".notifications"
                                f" where ref_id = :h order by created_at"), {"h": hold["id"]}).mappings().all()
     templates = [n["template"] for n in notes]
     assert templates == ["space_hold.created", "space_hold.expired"], templates
