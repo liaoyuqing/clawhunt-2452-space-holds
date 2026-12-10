@@ -147,9 +147,12 @@ def test_ac4_expiry_job_expires_with_a_frozen_clock(client, headers, fx, engine,
     after = client.get(f"{URL}?mine=true", headers=headers()).json()
     assert after["items"][0]["status"] == "expired"
     with engine.begin() as c:
-        note = c.execute(text(f"select template, to_user_id, ref_id from {S}.notifications"
-                              f" where ref_id = :h"), {"h": hold["id"]}).mappings().first()
-    assert note is not None, "the holder must be notified"
+        # the hold also leaves a 'created' notice; the expiry run must leave its own 'expired' one
+        notes = c.execute(text(f"select template, to_user_id from {S}.notifications"
+                               f" where ref_id = :h order by created_at"), {"h": hold["id"]}).mappings().all()
+    templates = [n["template"] for n in notes]
+    assert templates == ["space_hold.created", "space_hold.expired"], templates
+    note = notes[-1]
     assert note["template"] == "space_hold.expired"
     assert str(note["to_user_id"]) == str(fx.advisor)
     # a second run is a no-op

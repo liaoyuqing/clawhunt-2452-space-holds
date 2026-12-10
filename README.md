@@ -25,17 +25,22 @@ carries an amount it is an integer number of cents.
 Caller identity arrives from the gateway as `X-User-Id` / `X-User-Role`
 (`advisor`, `supervisor`, `admin`). The notification service is a stub: payloads
 are written to the `notifications` table with stable template ids
-(`space_hold.selected_space_taken`, `space_hold.expired`).
+(`space_hold.created`, `space_hold.released`, `space_hold.converted`,
+`space_hold.expired`, `space_hold.selected_space_taken`); that table is the only
+outbound side effect, so every notice is assertable and the real messaging client can be
+swapped in behind `app/services/notify.py`.
 
 ## Install
 
 ```bash
 python -m venv .venv && . .venv/bin/activate      # Windows: .venvScriptsactivate
 pip install -r requirements.txt
-cp .env.example .env                              # then edit DATABASE_URL
+cp .env.example .env                              # then edit DATABASE_URL (PowerShell: Copy-Item .env.example .env)
 ```
 
-`DATABASE_URL` is `postgresql+psycopg://USER:PASSWORD@HOST:5432/DBNAME`; the password is
+Every setting is read from the environment (or `.env`): `DATABASE_URL` looks like
+`postgresql+psycopg://USER:PASSWORD@HOST:PORT/DBNAME` (tested on PostgreSQL 16); a
+password containing `#` must be percent-encoded as `%23`; the password is
 never committed. `DB_SCHEMA` (default `public`) is the schema the service and the
 migration work in, so several orders can share one database.
 
@@ -63,7 +68,7 @@ OpenAPI is served at `/openapi.json` and `/docs`; a generated copy lives in
 ```bash
 export DATABASE_URL='postgresql+psycopg://user:pass@host:5432/db'
 export DB_SCHEMA=spacehold_2452
-pytest -q            # 42 cases, real PostgreSQL 16
+pytest -q            # 48 cases, real PostgreSQL 16
 ```
 
 The suite runs `alembic upgrade head` once, then truncates between cases. Cases that
@@ -90,12 +95,23 @@ app/
   routers/       holds.py (HTTP), demo.py (off by default)
   scheduler.py   APScheduler entry point, every 10 minutes
 migrations/      Alembic 0001: tables, checks, partial unique index, triggers
-tests/           pytest suites (create, actions, quote event, acceptance AC1..AC4)
+tests/           pytest suites (create, actions, quote event, contract, acceptance AC1..AC4)
 scripts/         dump_openapi.py, demo_flow.py
 docs/checks/    acceptance.md - criterion, command, expected result, edge values
 evidence/        real command output (pytest log, demo transcript)
 openapi/         generated OpenAPI 3.1 document
 ```
+
+## Delivered in this order
+
+| Item | Where |
+| --- | --- |
+| the four hold endpoints | `app/routers/holds.py` |
+| quote.approved subscriber | `app/services/events.py` (`POST /api/sales/space-holds/events/quote-approved`) |
+| expiry task, every 10 minutes | `app/services/holds.py:expire_due`, `app/scheduler.py`, `POST /api/sales/jobs/space-hold-expiry` |
+| contract and concurrency tests | `tests/` (48 cases) |
+| OpenAPI description | `openapi/openapi.json`, served at `/openapi.json` |
+| acceptance checklist | `docs/checks/acceptance.md` |
 
 ## Notes and limits
 

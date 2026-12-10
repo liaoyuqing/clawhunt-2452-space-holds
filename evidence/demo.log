@@ -1,27 +1,31 @@
-﻿healthz                            200  {"status": "ok", "database": "ok"}
-{'status': 'ok', 'database': 'ok'}
-seed fixtures                      200  {"lead_id": "bfa725d1-6cff-4a1f-8a76-b6c84e6e4a0f", "unit_id": "a10ab643-e9ab-4ddb-aead-e2a3e4fcf1ff"}
-{'unit_id': 'a10ab643-e9ab-4ddb-aead-e2a3e4fcf1ff', 'lead_id': 'bfa725d1-6cff-4a1f-8a76-b6c84e6e4a0f', 'workstation_ids': ['68f70d39-ca62-425f-ae26-bdc360008b83', '66ebb73b-5ba4-401c-bde3-c7c41cbfd1ca', '370f4b7c-de41-4b41-88c8-1650c863b4db', 'b606f301-4542-4df6-ba45-deb0b387b6aa', '15e913d4-8414-4d87-8edc-ec56455d9fee', 'f32771fd-aa7e-4e2f-b5b0-eb864b328439']}
-seed second batch                  200  {"unit_id": "a10ab643-e9ab-4ddb-aead-e2a3e4fcf1ff"}
-{'unit_id': 'a10ab643-e9ab-4ddb-aead-e2a3e4fcf1ff', 'lead_id': 'bfa725d1-6cff-4a1f-8a76-b6c84e6e4a0f', 'workstation_ids': ['7105f33b-1052-4d8f-ba18-89f8897b2a5a', '24461960-474b-42cc-90b9-55d2c2fe6228', 'f140323f-e298-4422-8590-3ccad0f7d3f3', '13197314-33da-487f-921c-baa2368106e6']}
-create hold                        201  {"id": "c50e3dca-859f-43bc-b623-3bf18afff671", "status": "active", "expires_at": "2026-12-13T15:50:04.238611+08:00"}
-same slot again                    409  {"error": {"code": "SPACE_HOLD_CONFLICT", "message": "the selected workstations are already covered", "details": {"unit_id": "a10ab643-e9ab-4ddb-aead-e2a3e4fcf1ff", "start_date": "2026-12-10", "conflicting_workstations":
-quota fill #2                      201  {"id": "5611699f-45c9-492f-aa2b-d861cd852351", "status": "active"}
-quota fill #3                      201  {"id": "c74a1db7-cfad-4325-89e9-da3e6427a56b", "status": "active"}
-quota fill #4                      201  {"id": "f67af16b-902b-4e82-8267-c5ffc8000aa0", "status": "active"}
-quota fill #5                      201  {"id": "8e6c9563-e3b5-4e60-be8e-b6319a3328ac", "status": "active"}
-sixth hold (free slot) -> quota    422  {"error": {"code": "SPACE_HOLD_LIMIT", "message": "an advisor can keep at most 5 active holds", "details": {"limit": 5, "active": 5}}}
-release                            200  {"hold": {"id": "c50e3dca-859f-43bc-b623-3bf18afff671", "org_id": "3f0c1a52-0000-4000-8000-000000002452", "site_id": "3f0c1a52-0000-4000-8000-00000000a001", "lead_id": "bfa725d1-6cff-4a1f-8a76-b6c84e6e4a0f", "advisor_id"
-create again                       201  {"id": "ebec1089-e57c-47e8-b54e-0589ab4f3be3"}
-extend #1                          200  {"hold": {"id": "ebec1089-e57c-47e8-b54e-0589ab4f3be3", "org_id": "3f0c1a52-0000-4000-8000-000000002452", "site_id": "3f0c1a52-0000-4000-8000-00000000a001", "lead_id": "bfa725d1-6cff-4a1f-8a76-b6c84e6e4a0f", "advisor_id"
+﻿healthz                            200  {"status":"ok","database":"ok"}
+seed unit of 6 workstations        200  {"lead_id": "bb484dd1-b1e3-40da-b402-d6c225df3073", "unit_id": "550cf9a0-24de-4470-9faf-799490cd71a2", "workstation_ids": ["c828b14d-e1cb-4c72-80c3-6c0b02e7c4f6", "f0c4a97d-71e8-4afc-82a1-5590ddb91dc3", "7b35887b-d9c4-461a-9cab-2fb76a584439", "817e1a5b-fd4d-4e0b-aca0-3d0abeec66b0", "3be510c8-1944-4140-bc6b-85649e2e698a", "d581d2bd-9390-40b6-a38e-5b29ff30f88b"]}
+seed unit of 4 workstations        200  {"lead_id": "a13eb30f-fd9e-434b-ac38-a776f5006f9e", "unit_id": "a734c945-2483-4cdd-bef0-147c48eea34b", "workstation_ids": ["cf228366-8766-4bcc-905a-40123ad30c50", "1997c063-9ad4-4011-b7de-df670ac31141", "4fa4fe7d-fe34-4871-a4eb-4aa04d39fdbf", "97a77574-530f-4f74-8540-ce8ec6b03426"]}
+unit A                             550cf9a0-24de-4470-9faf-799490cd71a2  lead bb484dd1-b1e3-40da-b402-d6c225df3073
+unit B                             a734c945-2483-4cdd-bef0-147c48eea34b  lead of a colleague a13eb30f-fd9e-434b-ac38-a776f5006f9e
+create hold                        201  {"id": "93a08449-6efa-4425-b139-6ff9447e3c7e", "status": "active", "expires_at": "2026-12-13T16:13:58.060353+08:00"}
+same slot again -> 409             409  {"error": {"code": "SPACE_HOLD_CONFLICT", "message": "the selected workstations are already covered", "details": {"unit_id": "550cf9a0-24de-4470-9faf-799490cd71a2", "start_date": "2026-12-10", "conflicting_workstations": ["c828b14d-e1cb-4c72-80c3-6c0b02e7c4f6"], "conflicts": [{"reason": "hold", "workstation_id": "c828b14d-e1cb-4c72-80c3-6
+quota fill #2                      201  {"id": "aa37bd49-3c71-4b10-8ff2-55c18df54a8d", "status": "active"}
+quota fill #3                      201  {"id": "592eaaa4-35d9-48d2-a791-d9a95f0d26ac", "status": "active"}
+quota fill #4                      201  {"id": "f03dc2d5-7d72-4618-a73a-700a969bb603", "status": "active"}
+quota fill #5                      201  {"id": "fb8b7094-47aa-43f5-8a4d-fef88729a935", "status": "active"}
+sixth hold (free slot) -> 422      422  {"error": {"code": "SPACE_HOLD_LIMIT", "message": "an advisor can keep at most 5 active holds", "details": {"limit": 5, "active": 5}}}
+live holds after the quota step    5
+release                            200  {"hold": {"id": "aa37bd49-3c71-4b10-8ff2-55c18df54a8d", "org_id": "3f0c1a52-0000-4000-8000-000000002452", "site_id": "3f0c1a52-0000-4000-8000-00000000a001", "lead_id": "bb484dd1-b1e3-40da-b402-d6c225df3073", "advisor_id": "11111111-1111-4111-8111-111111111111", "unit_id": "550cf9a0-24de-4470-9faf-799490cd71a2", "kind": "workstation", "workstation_ids": ["f0c4a97d-71e8-4afc-82a1-5590ddb91dc3"], "status": "released", "hold_days": 1, "extension_days": 0, "can_extend": false, "source": "manual", "source_ref": null, "start_at": "2026-12-10T16:13:58.920953+08:00", "expires_at": "2026-12-11T16:13:58.920953+08:00", "released_at": "2026-12-10T16:14:01.476407+08:00", "release_reason": "客户改期", "lock_version": 1, "created_at": "2026-12-10T16:13:58.066672+08:00", "updated_at": "2026-12-10T16:14:01.476407+08:00"}}
+create again on the freed slot     201  {"id": "5841bb5f-cb40-4b5d-94f0-39aca4dd0fa4"}
+extend #1                          200  {"hold": {"id": "5841bb5f-cb40-4b5d-94f0-39aca4dd0fa4", "org_id": "3f0c1a52-0000-4000-8000-000000002452", "site_id": "3f0c1a52-0000-4000-8000-00000000a001", "lead_id": "bb484dd1-b1e3-40da-b402-d6c225df3073", "advisor_id": "11111111-1111-4111-8111-111111111111", "unit_id": "550cf9a0-24de-4470-9faf-799490cd71a2", "kind": "workstation", "workstation_ids": ["f0c4a97d-71e8-4afc-82a1-5590ddb91dc3"], "status": "active", "hold_days": 1, "extension_days": 3, "can_extend": false, "source": "manual", "source_ref": null, "start_at": "2026-12-10T16:14:01.912975+08:00", "expires_at": "2026-12-14T16:14:01.912975+08:00", "released_at": null, "release_reason": null, "lock_version": 1, "created_at": "2026-12-10T16:14:01.054814+08:00", "updated_at": "2026-12-10T16:14:02.319321+08:00"}}
 extend #2 -> 422                   422  {"error": {"code": "SPACE_HOLD_EXTEND_ONCE", "message": "a hold can be extended only once", "details": {"extension_days": 3}}}
+extend by an advisor -> 403        403  {"error": {"code": "FORBIDDEN", "message": "only a supervisor can extend a hold", "details": {}}}
 quote.approved on a taken slot     200  {"status": "skipped", "reason": "space_already_held", "notification_template": "space_hold.selected_space_taken"}
 quote.approved replay              200  {"status": "replayed", "duplicate": true}
-quote.approved on a free slot      200  {"status": "created", "reason": null, "hold_id": "ae56e162-b565-479a-829f-771d427299c6", "notification_template": null}
-expiry tick (nothing due)          200  {"ran_at": "2026-12-10T07:50:10.958158Z", "scanned": 0, "expired": 0}
-aged hold ebec1089-e57c-47e8-b54e-0589ab4f3be3
-expiry tick (one hold due)         200  {"ran_at": "2026-12-10T07:50:12.520585Z", "scanned": 1, "expired": 1}
-quota still full after expiry      422  {"error": {"code": "SPACE_HOLD_LIMIT", "message": "an advisor can keep at most 5 active holds", "details": {"limit": 5, "active": 5}}}
-active after expiry                5
-release a live hold                200  {"hold": {"id": "5611699f-45c9-492f-aa2b-d861cd852351", "org_id": "3f0c1a52-0000-4000-8000-000000002452", "site_id": "3f0c1a52-0000-4000-8000-00000000a001", "lead_id": "bfa725d1-6cff-4a1f-8a76-b6c84e6e4a0f", "advisor_id"
-reuse the freed slot               201  {"id": "9561709a-87f7-482e-9987-741a9b87dfeb", "status": "active"}
+quote.approved on a free slot      200  {"status": "created", "reason": null, "hold_id": "e72e9380-8656-4fc6-bc68-f6989e70616c", "notification_template": null}
+expiry tick (nothing due)          200  {"ran_at": "2026-12-10T08:14:03.587292Z", "scanned": 0, "expired": 0}
+aged hold 5841bb5f-cb40-4b5d-94f0-39aca4dd0fa4
+expiry tick (one hold due)         200  {"ran_at": "2026-12-10T08:14:04.763756Z", "scanned": 1, "expired": 1}
+expired notices before/after       0 -> 1
+release the expired hold -> 409    409  {"error": {"code": "SPACE_HOLD_NOT_ACTIVE", "message": "only an active hold can be released", "details": {"status": "expired"}}}
+reuse the expired slot             201  {"id": "2392a38e-3bef-48de-afd3-028de97a4c62", "status": "active"}
+sixth live hold again -> 422       422  {"error": {"code": "SPACE_HOLD_LIMIT", "message": "an advisor can keep at most 5 active holds", "details": {"limit": 5, "active": 5}}}
+release a live hold                200  {"hold": {"id": "592eaaa4-35d9-48d2-a791-d9a95f0d26ac", "org_id": "3f0c1a52-0000-4000-8000-000000002452", "site_id": "3f0c1a52-0000-4000-8000-00000000a001", "lead_id": "bb484dd1-b1e3-40da-b402-d6c225df3073", "advisor_id": "11111111-1111-4111-8111-111111111111", "unit_id": "550cf9a0-24de-4470-9faf-799490cd71a2", "kind": "workstation", "workstation_ids": ["7b35887b-d9c4-461a-9cab-2fb76a584439"], "status": "released", "hold_days": 1, "extension_days": 0, "can_extend": false, "source": "manual", "source_ref": null, "start_at": "2026-12-10T16:13:59.407124+08:00", "expires_at": "2026-12-11T16:13:59.407124+08:00", "released_at": "2026-12-10T16:14:06.361498+08:00", "release_reason": "客户改期，转租他处", "lock_version": 1, "created_at": "2026-12-10T16:13:58.572659+08:00", "updated_at": "2026-12-10T16:14:06.361498+08:00"}}
+reuse the freed slot               201  {"id": "8348e036-3e67-40f5-8ac9-9fed879527fe", "status": "active"}
+live holds per advisor at the end  5

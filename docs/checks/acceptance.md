@@ -85,7 +85,7 @@ pytest -q
 | conflict body lists workstations | `pytest -q tests/test_create_hold.py -k conflict` | `conflicting_workstations` contains only the taken one |
 | release rules | `pytest -q tests/test_hold_actions.py -k release` | 422 without reason, 403 for a stranger, 409 twice |
 | quote.approved | `pytest -q tests/test_quote_event.py` | hold until `valid_until`, taken slot -> notification, replay -> `duplicate` |
-| OpenAPI is generated, not hand-written | `python scripts/dump_openapi.py` | `openapi/openapi.json` covers 8 paths |
+| OpenAPI is generated, not hand-written | `python scripts/dump_openapi.py` | `openapi/openapi.json` covers 8 paths, and the committed copy matches the live app (`pytest -q tests/test_contract.py -k openapi`) |
 
 
 ## Container / harness checks (OpenAPI, migration, scheduler, notifications)
@@ -95,10 +95,23 @@ pytest -q
 | OpenAPI contract | `pytest -q tests/test_contract.py -k openapi` | spec has the 5 hold paths + the event, convert and expiry-job paths; `POST /api/sales/space-holds` documents `201`, `409`, `422`; `SpaceHoldCreate` requires `lead_id`, `unit_id`, `hold_days` with `minimum: 1`, `maximum: 7` | a path missing after a rename, or a response code dropped from the spec while the route still returns it |
 | Migration is repeatable | `alembic upgrade head` twice on an empty schema, then `alembic downgrade base` | second upgrade is a no-op, downgrade drops every table of the order without error | `DuplicateTable` on the second run, or a downgrade that leaves `space_hold_parts` behind |
 | Scheduler cadence | `pytest -q tests/test_contract.py -k scheduler` | the background job is registered with `IntervalTrigger(minutes=10)` and calls the same `expire_due` the HTTP entry point uses | a hard-coded `sleep` loop that re-implements the query and drifts from the tested path |
-| Notification stub | `pytest -q tests/test_contract.py -k notify` | every created / expired / released / converted / rejected event leaves one `notifications` row with a distinct template name; the table is the only outbound side effect | events written straight to the log with no row, so nothing can be asserted |
+| Notification stub | `pytest -q tests/test_contract.py -k notification` | creating, releasing, converting and expiring a hold each leave one `notifications` row (`space_hold.created` / `.released` / `.converted` / `.expired`) addressed to the holder; the table is the only outbound side effect | events written to the log only, so nothing can be asserted |
 | Idempotent replay | `pytest -q tests/test_quote_event.py -k replay` | the same `event_id` twice gives `status=replayed` and no second hold | two holds for one approved quote |
+
 
 ## Evidence
 
-`evidence/pytest.log` and `evidence/demo.log` are the untouched output of the
-commands above (see the message that delivered this order for the run date).
+`evidence/pytest.log` and `docs/checks/pytest.log` are the untouched output of the
+commands above; `evidence/demo.log` is the transcript of `scripts/demo_flow.py`
+against a live server.
+
+## Known gaps
+
+* the CRM, catalogue and quotation reads are stubs (`lead_stub`, `space_unit_stub`,
+  `workstation_stub`, `quote_stub`); their contracts are documented in `app/models.py`
+  and every read goes through `app/services/leads.py` or one SQL constant in
+  `app/services/holds.py`, so replacing them touches no business rule;
+* the mess hall / meeting room booking of the same platform is out of scope, a hold
+  only covers workstation areas and whole offices;
+* notifications are rows in a table, not messages: swapping in the real channel is a
+  change inside `app/services/notify.py`.

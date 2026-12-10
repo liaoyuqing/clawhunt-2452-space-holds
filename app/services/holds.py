@@ -260,6 +260,8 @@ def create_hold(db: Session, settings: Settings, *, advisor_id, org_id, site_id,
         raise AppError(409, CONFLICT, "another hold claimed the same workstations first",
                        {"unit_id": str(unit_id), "conflicts": []}) from exc
     out = to_out(get_row(db, hold_id), parts)
+    DbNotifier(db).space_hold_created(
+        org_id=org_id, user_id=advisor_id, hold_id=hold_id, expires_at=expire)
     if idempotency_key:
         idem.store(db, org_id, idempotency_key, idem_scope, 201, out)
     db.commit()
@@ -279,6 +281,8 @@ def release_hold(db: Session, hold_id, *, actor_id, is_supervisor: bool, reason:
     if changed != 1:
         db.rollback()
         raise AppError(409, NOT_ACTIVE, "the hold changed state meanwhile", {})
+    DbNotifier(db).space_hold_released(
+        org_id=hold["org_id"], user_id=hold["advisor_id"], hold_id=hold_id, reason=reason.strip())
     db.commit()
     return get_hold(db, hold_id)
 
@@ -310,6 +314,8 @@ def convert_hold(db: Session, hold_id) -> tuple[dict, bool]:
     hold = get_row(db, hold_id)
     if hold["status"] == ACTIVE:
         db.execute(text(SQL_CONVERT), {"h": hold_id, "now": utcnow()})
+        DbNotifier(db).space_hold_converted(
+            org_id=hold["org_id"], user_id=hold["advisor_id"], hold_id=hold_id)
         db.commit()
         return get_hold(db, hold_id), False
     return to_out(hold, parts_of(db, hold_id)), hold["status"] == CONVERTED
