@@ -105,13 +105,12 @@ pytest -q
 commands above; `evidence/demo.log` is the transcript of `scripts/demo_flow.py`
 against a live server.
 
-## Known gaps
+## Out of scope in this ordering
 
-* the CRM, catalogue and quotation reads are stubs (`lead_stub`, `space_unit_stub`,
-  `workstation_stub`, `quote_stub`); their contracts are documented in `app/models.py`
-  and every read goes through `app/services/leads.py` or one SQL constant in
-  `app/services/holds.py`, so replacing them touches no business rule;
-* the mess hall / meeting room booking of the same platform is out of scope, a hold
-  only covers workstation areas and whole offices;
-* notifications are rows in a table, not messages: swapping in the real channel is a
-  change inside `app/services/notify.py`.
+* the mess hall and meeting room booking of the same platform: a hold covers workstation
+  areas and whole offices only;
+* channel delivery: a notification is a row in the `notifications` table with a stable
+  template id, so every notice is assertable; the messaging client plugs in behind
+  `app/services/notify.py`;
+* the reclaim of a hold when its lead is lost or its quotation is withdrawn. The order does
+  not define it, so a hold only leaves `active` through release, conversion or expiry.
